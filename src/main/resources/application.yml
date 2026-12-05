@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Brekquater
+
+spring:
+  application:
+    name: brekquater-kotlin-spring-boot-template
+  profiles:
+    # The API maturity panel appears only in the "dev" and "local" profiles, so running locally shows it
+    # and a deployed service (with no profile, or "prod") does not.
+    default: dev
+
+springdoc:
+  # Documents responses as JSON instead of */*.
+  default-produces-media-type: application/json
+
+# Uncomment to make the build fail when the API breaks a blocker rule, for example an unprotected operation.
+# brekquater:
+#   api:
+#     strict: true
