@@ -16,22 +16,22 @@ class NoteControllerTest {
 
     @Test
     fun `starts with one welcome note`() {
-        assertThat(controller.listNotes(0, 20).map { it.title }).containsExactly("Welcome")
+        assertThat(controller.listNotes(0, 20).items.map { it.title }).containsExactly("Welcome")
     }
 
     @Test
     fun `numbers notes in the order they are added`() {
-        val second = controller.addNote(NewNote("Second", "Text"))
+        val second = controller.addNote(NewNote("Second", "Text")).body!!
 
         assertThat(second.id).isEqualTo(2)
-        assertThat(controller.listNotes(0, 20).map { it.id }).containsExactly(1L, 2L)
+        assertThat(controller.listNotes(0, 20).items.map { it.id }).containsExactly(1L, 2L)
     }
 
     @Test
     fun `returns only the requested page`() {
         controller.addNote(NewNote("Second", "Text"))
 
-        assertThat(controller.listNotes(1, 1).map { it.title }).containsExactly("Second")
+        assertThat(controller.listNotes(1, 1).items.map { it.title }).containsExactly("Second")
     }
 
     @Test
