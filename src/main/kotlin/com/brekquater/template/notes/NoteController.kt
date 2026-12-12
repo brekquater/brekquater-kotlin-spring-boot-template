@@ -3,8 +3,10 @@
 
 package com.brekquater.template.notes
 
+import java.net.URI
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.Parameter
+import io.swagger.v3.oas.annotations.headers.Header
 import io.swagger.v3.oas.annotations.media.Content
 import io.swagger.v3.oas.annotations.media.Schema
 import io.swagger.v3.oas.annotations.responses.ApiResponse
@@ -15,6 +17,7 @@ import jakarta.validation.constraints.Min
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import org.springframework.http.ProblemDetail
+import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
@@ -25,6 +28,7 @@ import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
 
+private const val MAXIMUM_PAGE = 10_000L
 private const val MAXIMUM_PAGE_SIZE = 100L
 private const val ID_DESCRIPTION = "The note's number"
 
@@ -51,21 +55,28 @@ internal class NoteController(private val notes: NoteStore) {
 
     @Operation(summary = "List notes, one page at a time")
     @GetMapping
+    // Without it, the class-level @ApiResponse annotations leave the 200 out of the document.
+    @ResponseStatus(HttpStatus.OK)
     fun listNotes(
         @Parameter(description = "The page to return, counted from 0")
-        @RequestParam(defaultValue = "0") @Min(0) page: Int,
+        @RequestParam(defaultValue = "0") @Min(0) @Max(MAXIMUM_PAGE) page: Int,
         @Parameter(description = "Notes per page")
         @RequestParam(defaultValue = "20") @Min(1) @Max(MAXIMUM_PAGE_SIZE) size: Int,
-    ): List<Note> = notes.page(page, size)
+    ): NotePage = NotePage(notes.page(page, size))
 
     @Operation(summary = "Find one note by its number")
     @GetMapping("/{id}")
+    @ResponseStatus(HttpStatus.OK)
     fun findNote(@Parameter(description = ID_DESCRIPTION) @PathVariable id: Long): Note = notes.get(id)
 
     @Operation(summary = "Add a note")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    fun addNote(@Valid @RequestBody newNote: NewNote): Note = notes.add(newNote.title, newNote.content)
+    @ApiResponse(responseCode = "201", headers = [Header(name = "Location", schema = Schema(type = "string"))])
+    fun addNote(@Valid @RequestBody newNote: NewNote): ResponseEntity<Note> {
+        val note = notes.add(newNote.title, newNote.content)
+        return ResponseEntity.created(URI.create("/notes/${note.id}")).body(note)
+    }
 
     @Operation(summary = "Delete a note")
     @DeleteMapping("/{id}")
@@ -74,3 +85,7 @@ internal class NoteController(private val notes: NoteStore) {
         notes.remove(id)
     }
 }
+
+/** One page of notes; an object, so that a total or a link can be added later without breaking clients. */
+@Schema(example = "{\"items\": []}")
+data class NotePage(val items: List<Note>)
