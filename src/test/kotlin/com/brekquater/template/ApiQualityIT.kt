@@ -13,6 +13,8 @@ import org.springframework.boot.test.web.server.LocalServerPort
  * Keeps the API's design clean. Strict mode makes the application refuse to start while a blocker finding exists, and
  * the test fails when a change adds any finding from the Brekquater API starter.
  *
+ * It is an integration test (*IT) so that it runs after the other tests and sees their reports from this build.
+ *
  * BQ-TST-003 is off because it reads the previous run's report: after one failure, this test would keep failing on its own report until a clean build.
  *
  * BQ-DES-026 and BQ-ARC-002 are off too: the template keeps no idempotency keys and has no architecture test.
@@ -24,7 +26,7 @@ import org.springframework.boot.test.web.server.LocalServerPort
     webEnvironment = WebEnvironment.RANDOM_PORT,
     properties = ["brekquater.api.strict=true", "brekquater.api.rules.disabled=BQ-SEC-009,BQ-DES-026,BQ-ARC-002,BQ-TST-003"],
 )
-class ApiQualityTest(@LocalServerPort private val port: Int) {
+class ApiQualityIT(@LocalServerPort private val port: Int) {
 
     @Test
     fun `the API has no findings`() {
