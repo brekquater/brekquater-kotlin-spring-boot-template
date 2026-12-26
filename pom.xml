@@ -103,6 +103,12 @@
       <plugin>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-maven-plugin</artifactId>
+        <configuration>
+          <!-- Only for spring-boot:run on your machine; the packaged application starts without a profile. -->
+          <profiles>
+            <profile>local</profile>
+          </profiles>
+        </configuration>
       </plugin>
       <!-- ApiQualityTest runs last, so that it sees the reports the other tests wrote in this build. -->
       <plugin>

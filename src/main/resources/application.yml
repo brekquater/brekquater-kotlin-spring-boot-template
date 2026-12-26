@@ -4,10 +4,8 @@
 spring:
   application:
     name: brekquater-kotlin-spring-boot-template
-  profiles:
-    # The API maturity panel appears only in the "dev" and "local" profiles, so running locally shows it
-    # and a deployed service (with no profile, or "prod") does not.
-    default: dev
+  # No default profile here: a deployed service that sets none would use it too. "./mvnw spring-boot:run" sets
+  # "local" (see pom.xml), the profile that shows the API maturity panel.
 
 springdoc:
   # Documents responses as JSON instead of */*.
