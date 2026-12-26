@@ -18,7 +18,7 @@ It includes Spring MVC, OpenAPI documentation with Swagger UI, and the [Brekquat
 4. Replace the title and contact in `api/ApiDocumentation`, and rewrite this README.
 5. Replace or delete `LICENSE` and the `SPDX-License-Identifier` headers. Your service does not have to be Apache-2.0.
 6. In `.github/workflows/ci.yml`, keep only the Java version you deploy with.
-7. Keep `ModularityTests`, and `ApiQualityTest` as the last test to run.
+7. Keep `ModularityTests`, `OpenApiDocumentTest` and `api/ProblemResponses`.
 
 ## Run it
 
@@ -39,17 +39,19 @@ The sample API:
 | `POST /notes` | Adds a note |
 | `DELETE /notes/{id}` | Deletes a note |
 
-Input is validated with Bean Validation (`@Valid`, `@NotBlank`, `@Min`, `@Max`), and every error, including Spring's own, is an RFC 9457 problem detail (`application/problem+json`).
+Input is validated with Bean Validation (`@Valid`, `@NotBlank`, `@Min`, `@Max`), and every error, including Spring's own, is an RFC 9457 problem detail (`application/problem+json`). `api/ProblemResponses` documents that body once, so a controller states only an error's code and meaning.
 
 ## Build and test
-
-CI also runs the [Brekquater API check](https://github.com/marketplace/actions/brekquater-api-check) on the OpenAPI document that `ApiQualityTest` saves to `target/openapi.json`.
 
 ```bash
 ./mvnw verify
 ```
 
-This runs the tests and writes the JaCoCo coverage report. After it, the panel also shows line and branch coverage and the test results, because the starter reads the files your build writes. The tests include `ApiQualityTest`, which runs after the others (with `verify`, not `test`) and fails when a change adds a finding that counts towards the score (not the `INFO` notes), so the API's design stays clean in CI. It also leaves out `BQ-TST-003`, which reads the previous build's test report.
+This runs the tests, writes the JaCoCo coverage report and checks the API's design with the [Brekquater Maven plugin](https://starter.brekquater.com/api/maven-plugin). `OpenApiDocumentTest` saves the OpenAPI document that the plugin checks. The build fails when a change adds a finding that counts towards the score, not for `INFO` notes or low test coverage, and prints each finding with its fix. CI runs the same command, so it gives the same verdict as your machine.
+
+After it, the panel also shows line and branch coverage and the test results, because the starter reads the files your build writes.
+
+To leave a rule out for one operation, add [`x-brekquater-ignore`](https://starter.brekquater.com/api/configuration) to it; the build and the panel both respect it. To turn a rule off for the whole API, list it in the plugin's [`disabledRules`](https://starter.brekquater.com/api/maven-plugin) in `pom.xml`, and in `brekquater.api.rules.disabled` for the panel.
 
 To see known vulnerabilities in the panel too, run [OSV-Scanner](https://google.github.io/osv-scanner/) and write its JSON report to `target/osv-scanner.json`. See [build reports](https://starter.brekquater.com/api/reports/).
 
