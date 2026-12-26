@@ -28,7 +28,7 @@ You need a JDK 17 or later. Maven comes from the wrapper, and Maven downloads Ko
 ./mvnw spring-boot:run
 ```
 
-Open `http://localhost:8080/swagger-ui.html` and click **API maturity** under the title. The panel shows only in the `dev` and `local` profiles; this template defaults to `dev`, so it shows when you run locally. A deployed service has no `dev` profile, so the panel is off there.
+Open `http://localhost:8080/swagger-ui.html` and click **API maturity** under the title. The panel shows in the `local` profile, which `spring-boot:run` turns on; in your IDE, add `local` to the active profiles. The packaged application starts without a profile, so the panel is off in a deployed service. With starter `0.4.0` and earlier, a profile called `dev` shows it too: if you deploy with that name, set `brekquater.api.panel.mode: disabled`.
 
 The sample API:
 
