@@ -110,33 +110,6 @@
           </profiles>
         </configuration>
       </plugin>
-      <!-- ApiQualityTest runs last, so that it sees the reports the other tests wrote in this build. -->
-      <plugin>
-        <groupId>org.apache.maven.plugins</groupId>
-        <artifactId>maven-surefire-plugin</artifactId>
-        <executions>
-          <execution>
-            <id>default-test</id>
-            <configuration>
-              <excludes>
-                <exclude>**/ApiQualityTest.java</exclude>
-              </excludes>
-            </configuration>
-          </execution>
-          <execution>
-            <id>api-quality</id>
-            <phase>integration-test</phase>
-            <goals>
-              <goal>test</goal>
-            </goals>
-            <configuration>
-              <includes>
-                <include>**/ApiQualityTest.java</include>
-              </includes>
-            </configuration>
-          </execution>
-        </executions>
-      </plugin>
       <!-- Writes target/site/jacoco/jacoco.xml, which the starter reads to check coverage in the API maturity panel. -->
       <plugin>
         <groupId>org.jacoco</groupId>
@@ -157,6 +130,30 @@
             </goals>
           </execution>
         </executions>
+      </plugin>
+      <!--
+        Checks the API's design in the verify phase, on the document OpenApiDocumentTest saves, and fails the build for
+        every finding that counts towards the score.
+      -->
+      <plugin>
+        <groupId>com.brekquater</groupId>
+        <artifactId>brekquater-api-maven-plugin</artifactId>
+        <version>${brekquater-api-starter.version}</version>
+        <executions>
+          <execution>
+            <goals>
+              <goal>check</goal>
+            </goals>
+          </execution>
+        </executions>
+        <configuration>
+          <failOn>MINOR</failOn>
+          <!-- Coverage shows in the panel but does not fail the build: a new service has little code to cover. -->
+          <disabledRules>
+            <disabledRule>BQ-TST-001</disabledRule>
+            <disabledRule>BQ-TST-002</disabledRule>
+          </disabledRules>
+        </configuration>
       </plugin>
     </plugins>
   </build>

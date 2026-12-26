@@ -7,7 +7,6 @@ import java.net.URI
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.Parameter
 import io.swagger.v3.oas.annotations.headers.Header
-import io.swagger.v3.oas.annotations.media.Content
 import io.swagger.v3.oas.annotations.media.Schema
 import io.swagger.v3.oas.annotations.responses.ApiResponse
 import io.swagger.v3.oas.annotations.tags.Tag
@@ -15,8 +14,6 @@ import jakarta.validation.Valid
 import jakarta.validation.constraints.Max
 import jakarta.validation.constraints.Min
 import org.springframework.http.HttpStatus
-import org.springframework.http.MediaType
-import org.springframework.http.ProblemDetail
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
@@ -36,21 +33,14 @@ private const val ID_DESCRIPTION = "The note's number"
  * A small notes API that follows the rules of the Brekquater API starter, except that it limits no rates. Copy its shape
  * for your own APIs.
  *
- * The error responses are documented here, next to the operations they belong to; `ApiErrors` produces them.
+ * The error responses are documented here, next to the operations they belong to; `ApiErrors` produces them and
+ * `ProblemResponses` documents their body.
  */
 @RestController
 @RequestMapping("/notes")
 @Tag(name = "Notes", description = "Adding, finding and deleting notes")
-@ApiResponse(
-    responseCode = "400",
-    description = "The request is not valid",
-    content = [Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE, schema = Schema(implementation = ProblemDetail::class))],
-)
-@ApiResponse(
-    responseCode = "404",
-    description = "The note does not exist",
-    content = [Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE, schema = Schema(implementation = ProblemDetail::class))],
-)
+@ApiResponse(responseCode = "400", description = "The request is not valid")
+@ApiResponse(responseCode = "404", description = "The note does not exist")
 internal class NoteController(private val notes: NoteStore) {
 
     @Operation(summary = "List notes, one page at a time")
